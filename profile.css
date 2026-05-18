@@ -1,0 +1,109 @@
+/* SETTINGS PAGE */
+
+.settings-container{
+    margin-left:230px;
+    padding:40px;
+    min-height:100vh;
+    background:#f1f5f9;
+}
+
+.settings-header{
+    margin-bottom:25px;
+}
+
+.settings-header h1{
+    margin:0;
+    font-size:34px;
+    color:#111827;
+}
+
+.settings-header p{
+    margin-top:8px;
+    color:#64748b;
+    font-size:15px;
+}
+
+/* SETTINGS CARD */
+
+.settings-card{
+    width:100%;
+    max-width:620px;
+    background:white;
+    border-radius:20px;
+    padding:35px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+}
+
+/* TITLE */
+
+.settings-title{
+    font-size:24px;
+    font-weight:bold;
+    color:#7b0000;
+    margin-bottom:30px;
+}
+
+/* INPUTS */
+
+.input-group{
+    margin-bottom:22px;
+}
+
+.input-group label{
+    display:block;
+    margin-bottom:8px;
+    font-size:15px;
+    font-weight:600;
+    color:#374151;
+}
+
+.input-group input{
+    width:100%;
+    padding:14px;
+    border-radius:14px;
+    border:2px solid #e5e7eb;
+    background:#f8fafc;
+    font-size:15px;
+    transition:0.3s;
+    box-sizing:border-box;
+}
+
+.input-group input:focus{
+    outline:none;
+    border-color:#7b0000;
+    background:white;
+    box-shadow:0 0 0 4px rgba(123,0,0,0.08);
+}
+
+/* BUTTON */
+
+.update-btn{
+    margin-top:10px;
+    background:linear-gradient(
+        135deg,
+        #7b0000,
+        #a30000
+    );
+
+    color:white;
+    border:none;
+    padding:15px 24px;
+    border-radius:14px;
+    font-size:15px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.update-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 10px 20px rgba(123,0,0,0.2);
+}
+
+/* ACTIVE SIDEBAR */
+
+.sidebar button.active{
+    background:rgba(255,255,255,0.1);
+    border-left:4px solid #facc15;
+    color:white;
+}

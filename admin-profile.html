@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Admin Settings</title>
+
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="profile.css">
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+
+<div class="sidebar">
+
+    <button onclick="window.location.href='dashboard.html'">
+        <span class="icon">🪟</span>Queue Window
+    </button>
+
+    <button onclick="window.location.href='dashboard.html#monitor'">
+        <span class="icon">📊</span>Monitoring
+    </button>
+
+    <button class="active">
+        <span class="icon">⚙️</span>Settings
+    </button>
+
+    <button onclick="window.location.href='login.html'">
+        <span class="icon">⏻</span>Logout
+    </button>
+
+    <div class="sidebar-profile">
+        <div class="avatar">👤</div>
+        <div id="adminName">Admin</div>
+    </div>
+
+</div>
+
+<!-- SETTINGS CONTENT -->
+
+<div class="settings-container">
+
+    <div class="settings-header">
+        <p>Manage your account security and password</p>
+    </div>
+
+    <div class="settings-card">
+
+    <div class="settings-title">
+        Change Password
+    </div>
+
+    <!-- NEW EMAIL -->
+
+    <div class="input-group">
+        <label>New Email</label>
+
+        <input
+            type="email"
+            id="newEmail"
+            placeholder="Enter new email">
+    </div>
+
+    <!-- NEW PASSWORD -->
+
+    <div class="input-group">
+        <label>New Password</label>
+
+        <input
+            type="password"
+            id="newPassword"
+            placeholder="Enter new password">
+    </div>
+
+    <button
+    type="button"
+    class="update-btn"
+    onclick="changePassword()">
+
+    Update Password
+
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+async function changePassword(){
+
+    console.log("BUTTON CLICKED");
+    const email = "admin@queue.com";
+
+    const newPassword =
+        document.getElementById("newPassword").value;
+        const newEmail =
+document.getElementById("newEmail").value;
+
+console.log({
+    email,
+    newPassword,
+    newEmail
+});
+
+    const response =
+        await fetch(
+            "http://localhost:3000/admin/change-password",
+        {
+            method:"POST",
+
+            headers:{
+                "Content-Type":"application/json"
+            },
+
+            body:JSON.stringify({
+                email,
+                newPassword,
+                newEmail
+            })
+        });
+
+    const data = await response.json();
+
+    if(response.ok){
+
+        alert(
+            "Password updated successfully. Please login again."
+        );
+
+        setTimeout(()=>{
+
+            window.location.href = "login.html";
+
+        },1000);
+
+    }else{
+
+        alert(data.message);
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>

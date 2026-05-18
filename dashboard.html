@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Queue Window</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+<div class="sidebar"><button id="queueBtn" class="active" onclick="showTab('queueTab')"> <span class="icon">🪟</span>Queue Window
+</button>
+    <button
+id="monitorBtn"
+onclick="showTab('monitorTab')">
+
+    <span class="icon">📊</span>Monitoring
+
+</button>
+    <button onclick="window.location.href='admin-profile.html'"><span class="icon">⚙️</span>Settings</button>
+    <button onclick="logout()"><span class="icon">⏻</span>Logout</button>
+
+    <div class="sidebar-profile">
+        <div class="avatar">👤</div>
+        <div id="adminName">Admin</div>
+    </div> 
+ </div>
+
+
+ <div id="queueTab" class="tab">
+    <div class="queue-window-card">
+        <div class="top-header">
+            <div class="office-title">
+                SYSTEM OFFICE
+            </div>
+        </div>
+
+        <div class="top-grid">
+            <div class="now-serving-card">
+                <div class="card-title">NOW SERVING</div>
+                <div class="serving-number" id="nowServing">000</div>
+                <div class="serving-name" id="currentName">No student serving</div>
+                <div class="serving-info" id="currentStudentId">Student ID: -</div>
+                <div class="serving-info" id="currentCourse">Course: -</div>
+            </div>
+
+            <div class="waiting-card">
+                <div class="card-title">WAITING (TOTAL: <span id="waitingCount">0</span>)</div>
+                <div class="waiting-grid" id="waitingGrid"></div>
+            </div>
+        </div>
+
+        <div class="next-queue-card">
+            <div class="next-left">
+                <div class="card-title">NEXT QUEUE</div>
+                <div class="next-number" id="nextQueue">000</div>
+                <div class="next-name" id="nextName">No student</div>
+                <div class="next-info" id="nextStudentId">Student ID: -</div>
+                <div class="next-info" id="nextCourse">Course: -</div>
+            </div>
+
+            <div class="next-right">
+                <button class="call-btn" onclick="callNumber()">CALL NUMBER</button>
+                <button class="next-btn" onclick="callNext()">NEXT</button>
+                <button class="done-btn" onclick="doneCurrent()">DONE</button>
+                <button class="noshow-btn" onclick="markMissed()">MISSED</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <h2>Queue List</h2>
+        <table id="requestsTable">
+            <thead>
+                <tr>
+                    <th>Queue No</th>
+                    <th>Name</th>
+                    <th>Course</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+ </div>
+
+ <div id="monitorTab" class="tab" style="display:none">  
+
+    <div class="monitor-filter-card">
+
+
+    <div class="filter-group">
+        <label>Filter By</label>
+
+        <select id="timeFilter" onchange="loadRequests()">
+
+            <option value="all">
+                All
+            </option>
+
+            <option value="today">
+                This Day
+            </option>
+
+            <option value="thisweek">
+                This Week
+            </option>
+
+            <option value="weekago">
+                Week Ago
+            </option>
+
+            <option value="monthago">
+                Month Ago
+            </option>
+
+        </select>
+    </div>
+
+    <div class="filter-group">
+        <label>Course</label>
+
+        <select id="courseFilter" onchange="loadRequests()">
+            <option value="all">All Courses</option>
+        </select>
+    </div>
+
+</div>
+
+    <div class="table-card">
+
+        <table id="monitorTable">
+            <thead>
+                <tr>
+                    <th>Date Issued</th>
+                    <th>Name</th>
+                    <th>Student ID</th>
+                    <th>Course</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div class="table-card">
+
+    <h2>Missed Queue</h2>
+
+    <table id="noShowTable">
+
+        <thead>
+            <tr>
+                <th>Queue No</th>
+                <th>Name</th>
+                <th>Student ID</th>
+                <th>Course</th>
+                <th>Date Missed</th>
+            </tr>
+        </thead>
+
+        <tbody></tbody>
+
+    </table>
+
+</div>
+</div>
+
+<script>
+function showTab(tab){
+
+    // hide all tabs
+    document.getElementById("queueTab").style.display = "none";
+    document.getElementById("monitorTab").style.display = "none";
+
+    // show selected tab
+    document.getElementById(tab).style.display = "block";
+
+    // remove yellow from all buttons
+    document.querySelectorAll(".sidebar button")
+    .forEach(btn=>{
+        btn.classList.remove("active");
+    });
+
+    // add yellow to clicked button
+    if(tab === "queueTab"){
+
+        document.getElementById("queueBtn")
+        .classList.add("active");
+
+    }else{
+
+        document.getElementById("monitorBtn")
+        .classList.add("active");
+
+    }
+}
+
+function logout(){
+    window.location.href = "login.html";
+}
+
+async function loadRequests(){
+    try{
+        const res = await fetch("http://localhost:3000/requests");
+        const requests = await res.json();  
+
+        displayTable(requests);
+        updateQueueMonitor(requests);
+        updateMonitoring(requests);
+    }catch(error){
+        console.error("Failed to load requests:", error);
+    }
+}
+
+function displayTable(requests){
+    const tableBody = document.querySelector("#requestsTable tbody");
+    tableBody.innerHTML = "";
+
+    requests.forEach(req => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td class="queue-no">${req.queueNo || "-"}</td>
+            <td>${req.name || "-"}</td>
+            <td>${req.course || "-"}</td>
+            <td>
+                <span class="status ${String(req.status || "").toLowerCase()}">
+                    ${req.status || "-"}
+                </span>
+            </td>
+        `;
+        tableBody.appendChild(row);
+    });
+}
+
+function updateQueueMonitor(requests){
+    const waiting = requests
+        .filter(r => r.status === "WAITING")
+        .sort((a, b) => Number(a.queueNo) - Number(b.queueNo));
+
+    const serving = requests
+        .filter(r => r.status === "SERVING")
+        .sort((a, b) => Number(a.queueNo) - Number(b.queueNo));
+
+    const current = serving.length > 0 ? serving[serving.length - 1] : null;
+    const next = waiting.length > 0 ? waiting[0] : null;
+
+    document.getElementById("nowServing").textContent = current ? current.queueNo : "000";
+    document.getElementById("currentName").textContent = current ? current.name : "No student serving";
+    document.getElementById("currentStudentId").textContent = current ? "Student ID: " + current.studentId : "Student ID: -";
+    document.getElementById("currentCourse").textContent = current ? "Course: " + (current.course || "-") : "Course: -";
+
+    document.getElementById("nextQueue").textContent = next ? next.queueNo : "000";
+    document.getElementById("nextName").textContent = next ? next.name : "No student";
+    document.getElementById("nextStudentId").textContent = next ? "Student ID: " + next.studentId : "Student ID: -";
+    document.getElementById("nextCourse").textContent = next ? "Course: " + (next.course || "-") : "Course: -";
+
+    document.getElementById("waitingCount").textContent = waiting.length;
+
+    const waitingGrid = document.getElementById("waitingGrid");
+    waitingGrid.innerHTML = "";
+
+    for (let i = 0; i < 9; i++) {
+        const box = document.createElement("div");
+        box.className = "waiting-box";
+        box.textContent = waiting[i] ? waiting[i].queueNo : "---";
+        waitingGrid.appendChild(box);
+    }
+}
+
+function updateMonitoring(requests){
+    updateCourseFilter(requests);
+    displayMonitorTable(requests);
+    displayNoShowTable(requests);
+}
+
+function updateCourseFilter(requests){
+    const courseFilter = document.getElementById("courseFilter");
+    if (!courseFilter) return;
+
+    const currentValue = courseFilter.value;
+    const issuedRequests = requests.filter(r => r.status === "DONE");
+
+    const courses = [...new Set(
+        issuedRequests
+            .map(r => (r.course || "-").toUpperCase())
+            .filter(course => course !== "-")
+    )].sort();
+
+    courseFilter.innerHTML = `<option value="all">All Courses</option>`;
+
+    courses.forEach(course => {
+        courseFilter.innerHTML += `<option value="${course}">${course}</option>`;
+    });
+
+    courseFilter.value = currentValue || "all";
+}
+
+function displayMonitorTable(requests){
+
+    const tableBody =
+        document.querySelector("#monitorTable tbody");
+
+    if(!tableBody) return;
+
+    tableBody.innerHTML = "";
+
+    const courseFilter =
+        document.getElementById("courseFilter").value;
+
+    const timeFilter =
+        document.getElementById("timeFilter").value;
+
+    let issued =
+        requests.filter(
+            req => req.status === "DONE"
+        );
+
+    // COURSE FILTER
+    if(courseFilter !== "all"){
+
+        issued = issued.filter(req =>
+
+            (req.course || "").toUpperCase()
+            === courseFilter
+        );
+    }
+
+    const now = new Date();
+
+    issued = issued.filter(req => {
+
+        if(!req.doneAt?._seconds){
+            return false;
+        }
+
+        const permitDate =
+            new Date(req.doneAt._seconds * 1000);
+
+        const diffTime =
+            now - permitDate;
+
+        const diffDays =
+            diffTime / (1000 * 60 * 60 * 24);
+
+        // THIS DAY
+        if(timeFilter === "today"){
+
+            return (
+                permitDate.getDate() === now.getDate() &&
+                permitDate.getMonth() === now.getMonth() &&
+                permitDate.getFullYear() === now.getFullYear()
+            );
+        }
+
+        // THIS WEEK
+        if(timeFilter === "thisweek"){
+
+            const startOfWeek = new Date(now);
+
+            startOfWeek.setDate(
+                now.getDate() - now.getDay()
+            );
+
+            startOfWeek.setHours(0,0,0,0);
+
+            return permitDate >= startOfWeek;
+        }
+
+        // WEEK AGO
+        if(timeFilter === "weekago"){
+
+            return diffDays > 7 &&
+                   diffDays <= 14;
+        }
+
+        // MONTH AGO
+        if(timeFilter === "monthago"){
+
+            return diffDays > 30 &&
+                   diffDays <= 60;
+        }
+
+        return true;
+    });
+
+    issued.sort((a, b) => {
+
+        const dateA =
+            a.doneAt?._seconds || 0;
+
+        const dateB =
+            b.doneAt?._seconds || 0;
+
+        return dateB - dateA;
+    });
+
+    if(issued.length === 0){
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="4">
+                    No issued permits found
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    issued.forEach(req => {
+
+        const row =
+            document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${formatDateIssued(req.doneAt)}</td>
+            <td>${req.name || "-"}</td>
+            <td>${req.studentId || "-"}</td>
+            <td>${req.course || "-"}</td>
+        `;
+
+        tableBody.appendChild(row);
+    });
+}
+
+function displayNoShowTable(requests){
+
+    const tableBody =
+        document.querySelector("#noShowTable tbody");
+
+    if(!tableBody) return;
+
+    tableBody.innerHTML = "";
+
+    const courseFilter =
+        document.getElementById("courseFilter").value;
+
+    const timeFilter =
+        document.getElementById("timeFilter").value;
+
+    let missed =
+        requests.filter(
+            req => req.status === "MISSED"
+        );
+
+    // COURSE FILTER
+    if(courseFilter !== "all"){
+
+        missed = missed.filter(req =>
+
+            (req.course || "").toUpperCase()
+            === courseFilter
+        );
+    }
+
+    const now = new Date();
+
+    missed = missed.filter(req => {
+
+        if(!req.missedAt?._seconds){
+            return false;
+        }
+
+        const missedDate =
+            new Date(req.missedAt._seconds * 1000);
+
+        const diffTime =
+            now - missedDate;
+
+        const diffDays =
+            diffTime / (1000 * 60 * 60 * 24);
+
+        // THIS DAY
+        if(timeFilter === "today"){
+
+            return (
+                missedDate.getDate() === now.getDate() &&
+                missedDate.getMonth() === now.getMonth() &&
+                missedDate.getFullYear() === now.getFullYear()
+            );
+        }
+
+        // THIS WEEK
+        if(timeFilter === "thisweek"){
+
+            const startOfWeek =
+                new Date(now);
+
+            startOfWeek.setDate(
+                now.getDate() - now.getDay()
+            );
+
+            startOfWeek.setHours(0,0,0,0);
+
+            return missedDate >= startOfWeek;
+        }
+
+        // WEEK AGO
+        if(timeFilter === "weekago"){
+
+            return diffDays > 7 &&
+                   diffDays <= 14;
+        }
+
+        // MONTH AGO
+        if(timeFilter === "monthago"){
+
+            return diffDays > 30 &&
+                   diffDays <= 60;
+        }
+
+        return true;
+    });
+
+    missed.sort((a, b) => {
+
+        const dateA =
+            a.missedAt?._seconds || 0;
+
+        const dateB =
+            b.missedAt?._seconds || 0;
+
+        return dateB - dateA;
+    });
+
+    if(missed.length === 0){
+
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="5">
+                    No missed queue students
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    missed.forEach(req => {
+
+        const row =
+            document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${req.queueNo || "-"}</td>
+            <td>${req.name || "-"}</td>
+            <td>${req.studentId || "-"}</td>
+            <td>${req.course || "-"}</td>
+            <td>${formatDateIssued(req.missedAt)}</td>
+        `;
+
+        tableBody.appendChild(row);
+    });
+}
+
+function formatDateIssued(doneAt){
+    if (!doneAt || !doneAt._seconds) return "-";
+
+    const date = new Date(doneAt._seconds * 1000);
+    return date.toLocaleString("en-PH", {
+        year: "numeric",
+        month: "long",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+}
+
+async function callNumber(){
+    await fetch("http://localhost:3000/call-number", { method: "POST" });
+    loadRequests();
+}
+
+async function callNext(){
+    await fetch("http://localhost:3000/call-next", { method: "POST" });
+    loadRequests();
+}
+
+async function doneCurrent(){
+    await fetch("http://localhost:3000/done-current", { method: "POST" });
+    loadRequests();
+}
+async function markMissed(){
+
+    await fetch(
+        "http://localhost:3000/missed",
+        {
+            method:"POST"
+        }
+    );
+
+    loadRequests();
+}
+
+loadRequests();
+setInterval(loadRequests, 3000);
+</script>
+
+</body>
+</html>
